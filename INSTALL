@@ -1,7 +1,8 @@
 Files go as follows:
 
-cran2crux.conf: /etc/cran2crux.conf
-cran2crux.sh:   /usr/bin/cran2crux
-cran2pkgfile.R: /usr/lib/cran2crux/cran2pkgfile.R
-old2new.R:      /usr/lib/cran2crux/old2new.R
-repos2db.R:     /usr/lib/cran2crux/repos2db.R
+cran2crux.conf:    /etc/cran2crux.conf
+cran2crux:         /usr/bin/cran2crux
+cran2pkgfile.R:    /usr/lib/cran2crux/cran2pkgfile.R
+old2new.R:         /usr/lib/cran2crux/old2new.R
+repos2db.R:        /usr/lib/cran2crux/repos2db.R
+sysreqs_rules.tsv: /usr/lib/cran2crux/sysreqs_rules.tsv
