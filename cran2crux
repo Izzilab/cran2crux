@@ -54,6 +54,12 @@ else
 	error_message "cran2crux R scripts not found."
 fi
 
+# Path to SystemRequirements rules; same place as the R scripts
+SYSREQS_FILE="$R_SCRIPT_PATH/sysreqs_rules.tsv"
+if [[ ! -f "$SYSREQS_FILE" ]]; then
+	error_message "sysreqs_rules.tsv not found."
+fi
+
 # Path to conf file; check if it exists in the same dir as cran2crux.sh
 # (useful when testing the script), then check install location.
 if [[ -f "$DRIVER_DIR/cran2crux.conf" ]]; then
@@ -68,15 +74,13 @@ fi
 help_menu() {
 	echo "cran2crux - Create CRUX ports for R-packages"
 	echo ""
-	echo "Usage: cran2crux R-package [-r/-ro] <depth> OR cran2crux [-so/-u]"
+	echo "Usage: cran2crux R-package [-r/-ro] OR cran2crux [-so/-u]"
 	echo "[options]:"
 	echo "  -r,   --recursive      generate ports for dependencies, recursively"
 	echo "  -ro,  --recursive-opt  include ports for optional dependencies"
 	echo "  -so,  --show-old       show outdated packages"
 	echo "  -u,   --update         generate updated ports for outdated packages"
 	echo "  -h,   --help           show this help"
-	echo "<depth>:"
-	echo "  integer >= 2           depth of the -r/-ro search (optional)"
 }
 
 # generic permissions check
@@ -129,7 +133,7 @@ repo_sync() {
 pkgfile_args_check() {
 	local module="${1:-}"
 	local option="${2:-}"
-	local depth="${3:-}"
+	#local depth="${3:-}"
 	
 	# module name starts with a dash
 	if [[ "${module:0:1}" = "-" ]]; then
@@ -142,26 +146,28 @@ pkgfile_args_check() {
 	fi
     	
     	# is depth valid? try use it as a number
-	if [[ -n "$depth" ]]; then	
-    		if ! (( depth > 1 )) 2>/dev/null; then
-    			error_message "Invalid integer '${depth}' (must be >= 2)."
-    		fi
-	fi
+	#if [[ -n "$depth" ]]; then	
+    	#	if ! (( depth > 1 )) 2>/dev/null; then
+    	#		error_message "Invalid integer '${depth}' (must be >= 2)."
+    	#	fi
+	#fi
 }
 
 # Write Pkgfile
 pkgfile_write() {
 	local module="${1:-}"
 	local option="${2:-}"
-	local depth="${3:-}"
+	#local depth="${3:-}"
 	
 	
 	# if no dependencies depth is specified, use "5" as default depth value
-	if [[ -z "$depth" ]]; then
-		depth="5"
-	fi
+	#if [[ -z "$depth" ]]; then
+	#	depth="5"
+	#fi
 	
-	Rscript "$R_SCRIPT_PATH/cran2pkgfile.R" "$module" "$option" "$depth" "$RDS_PATH" "$CONF_FILE"
+	# Rscript "$R_SCRIPT_PATH/cran2pkgfile.R" "$module" "$option" "$depth" "$RDS_PATH" "$CONF_FILE"
+	#Rscript "$R_SCRIPT_PATH/cran2pkgfile.R" "$module" "$option" "$RDS_PATH" "$CONF_FILE"
+	Rscript "$R_SCRIPT_PATH/cran2pkgfile.R" "$module" "$option" "$RDS_PATH" "$CONF_FILE" "$SYSREQS_FILE"
 }
 
 # exit if no R-package specified, printing help
