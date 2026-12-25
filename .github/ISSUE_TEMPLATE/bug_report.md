@@ -1,3 +1,8 @@
+---
+name: Bug report
+about: Report a problem with cran2crux or a generated port
+---
+
 **Command used:**
 
 **Full output:**
