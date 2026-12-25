@@ -15,12 +15,13 @@ all:
 	@echo "Nothing to build. Run 'make install'."
 
 install:
-	install -Dm644 cran2crux.conf "$(DESTDIR)$(ETCDIR)/cran2crux.conf"
-	install -Dm755 cran2crux      "$(DESTDIR)$(BINDIR)/cran2crux"
-	install -Dm644 cran2pkgfile.R "$(DESTDIR)$(LIBDIR)/cran2pkgfile.R"
-	install -Dm644 old2new.R      "$(DESTDIR)$(LIBDIR)/old2new.R"
-	install -Dm644 repos2db.R     "$(DESTDIR)$(LIBDIR)/repos2db.R"
-	install -Dm644 cran2crux.1    "$(DESTDIR)$(MANDIR)/man1/cran2crux.1"
+	install -Dm644 cran2crux.conf    "$(DESTDIR)$(ETCDIR)/cran2crux.conf"
+	install -Dm755 cran2crux         "$(DESTDIR)$(BINDIR)/cran2crux"
+	install -Dm644 cran2pkgfile.R    "$(DESTDIR)$(LIBDIR)/cran2pkgfile.R"
+	install -Dm644 old2new.R         "$(DESTDIR)$(LIBDIR)/old2new.R"
+	install -Dm644 repos2db.R        "$(DESTDIR)$(LIBDIR)/repos2db.R"
+	install -Dm644 sysreqs_rules.tsv "$(DESTDIR)$(LIBDIR)/sysreqs_rules.tsv"
+	install -Dm644 cran2crux.1       "$(DESTDIR)$(MANDIR)/man1/cran2crux.1"
 	gzip -9 -f "$(DESTDIR)$(MANDIR)/man1/cran2crux.1"
 
 uninstall:
@@ -29,6 +30,7 @@ uninstall:
 	rm -f "$(DESTDIR)$(LIBDIR)/cran2pkgfile.R"
 	rm -f "$(DESTDIR)$(LIBDIR)/old2new.R"
 	rm -f "$(DESTDIR)$(LIBDIR)/repos2db.R"
+	rm -f "$(DESTDIR)$(LIBDIR)/sysreqs_rules.tsv"
 	rm -f "$(DESTDIR)$(MANDIR)/man1/cran2crux.1.gz"
 
 clean:
