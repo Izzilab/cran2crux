@@ -2,7 +2,7 @@
 .\" cran2crux manual page.
 .\" (C) 2023-2026 by Petar Petrov <slackalaxy@gmail.com> 
 .\"
-.TH cran2crux 1 "May 2026"
+.TH cran2crux 1 "December 2026"
 
 .SH NAME
 cran2crux \- generate CRUX ports for R packages from CRAN and Bioconductor
@@ -11,7 +11,6 @@ cran2crux \- generate CRUX ports for R packages from CRAN and Bioconductor
 .B cran2crux
 .RI "[options]"
 .RI "[package]"
-.RI "[depth]"
 
 .SH DESCRIPTION
 The \fIcran2crux\fP script automatically generates ready-to-use port(s) for
@@ -19,7 +18,8 @@ R packages available from CRAN (\fIhttps://cran.r-project.org/\fP) and
 Bioconductor (\fIhttps://bioconductor.org/\fP). 
 
 The script creates ports in the current working directory, which must be empty.
-Each generated port is named \fBr4-foo\fP (lowercase) and has release number 1.
+Each generated port is named \fBr4-foo\fP (lowercase, dots replaced by dashes)
+and has release number 1.
 
 .SH OPTIONS
 .TP
@@ -29,8 +29,7 @@ Create a port for an R package and recursively create ports for its dependencies
 .TP
 .B "\-ro, \-\-recursive\-opt"
 Create a port for an R package and recursively create ports for its dependencies
-as well as its optional dependencies. This may require setting a higher
-dependency depth (see below). This option is slow and its usage is discouraged.
+as well as its optional dependencies. This option is slow and its usage is discouraged.
 
 .TP
 .B "\-so, \-\-show\-old"
@@ -45,15 +44,9 @@ Generate updated ports for installed R packages that have newer versions availab
 .B "\-h, \-\-help"
 Display help and exit.
 
-.TP
-.B "<dependencies depth>"
-A positive integer supplied after the \fB\-r\fP or \fB\-ro\fP option. It defines
-how many iterations of recursive dependency searches will be performed.
-Use higher values (>10) when the dependency list is expected to be large.
-
 .SH CONFIG
 You should configure \fI/etc/cran2crux.conf\fP to set the maintainer line,
-CRAN mirror, Bioconductor mirror, and Bioconductor version. The file uses R syntax:
+CRAN mirror, Bioconductor URL, and Bioconductor version. The file uses R syntax:
 
 .PP
 .nf
@@ -91,12 +84,11 @@ This will create a port for Foo and dependencies recursively:
 
 .PP
 This will create a port for Foo, its dependencies and optional
-dependencies, recursively. This may require more intensive dependency
-searches, therefore we increase the depth value to 15:
+dependencies, recursively:
 
 .PP
 .nf
-    cran2crux Foo -ro 15
+    cran2crux Foo -ro
 .fi
 
 .PP
