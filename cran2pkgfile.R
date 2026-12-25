@@ -4,9 +4,12 @@
 args <- commandArgs(trailingOnly = TRUE)
 module <- args[1]
 cliopt <- args[2]
-depth <- args[3]
-rds_path <- args[4]
-conf_file <- args[5]
+#depth <- args[3]
+# rds_path <- args[4]
+# conf_file <- args[5]
+rds_path <- args[3]
+conf_file <- args[4]
+sysreqs_file <- args[5]
 
 # get cranrepo and maintainer information; don't hard code it
 source(paste0(conf_file))
@@ -16,6 +19,9 @@ options(repos = c(CRAN = cranrepo.url))
 
 # This must be generated in advance by repos2db.R
 pkgsdb <- readRDS(paste0(rds_path, "pkgsdb.rds"))
+
+# SystemRequirements rules, mapped to CRUX ports
+sysreqs.rules <- read.table(sysreqs_file, sep = "\t", header = TRUE, quote = "", colClasses = "character")
 
 # is a package on CRAN or BioC?
 on.cran <- function(x) {
@@ -84,6 +90,36 @@ optional <- function(package = NULL,
   return(y)
 }
 
+# SystemRequirements (free text)
+sysreq.txt <- function(package = NULL,
+                       pkgs.db = NULL){
+  
+  y <- pkgs.db[package, "SystemRequirements"]
+  
+  return(y)
+}
+
+# SystemRequirements mapped to CRUX ports
+sysreq.deps <- function(package = NULL,
+                        pkgs.db = NULL){
+  
+  text <- sysreq.txt(package, pkgs.db)
+  y <- c()
+  if (is.na(text)) {
+    return(y)
+  }
+  
+  for (i in 1:nrow(sysreqs.rules)) {
+    port <- sysreqs.rules$crux[i]
+    if (port != "" && grepl(sysreqs.rules$pattern[i], text, ignore.case = TRUE, perl = TRUE)) {
+      y <- c(y, port)
+    }
+  }
+  y <- sort(unique(y))
+  
+  return(y)
+}
+
 # Upstream repo
 upstream <- function(package = NULL,
                      pkgs.db = NULL){
@@ -120,18 +156,29 @@ depsofdeps <- function(modules = NULL, pkgsdb = NULL, opts = NULL){
 # TODO: make this more intelligent to stop automatically when all deps are resolved.
 deepdeps <- function(package = NULL,
                      pkgs.db = NULL,
-                     iterations = 5,
+                     #iterations = 5,
                      opts = NULL){
   
   # start with just the one
   deep <- depsofdeps(package, pkgsdb)
+  cat("... DEPS > Iteration 0", ":", length(deep) - 1, "dependencies", "\n")
+  # for (n in 1:iterations) {
+  #   deep <- depsofdeps(deep, pkgsdb = pkgsdb, opts)
+  #   nam <- paste0("deep.", n)
+  #   assign(nam, deep)
+  #   deep <- depsofdeps(deep, pkgsdb = pkgsdb, opts)
+  # }
   
-  for (n in 1:iterations) {
-    deep <- depsofdeps(deep, pkgsdb = pkgsdb, opts)
-    nam <- paste0("deep.", n)
-    assign(nam, deep)
-    deep <- depsofdeps(deep, pkgsdb = pkgsdb, opts)
+  # This runs depsofdeps recursively, until all deps are resolved. Count n rounds.
+  n <- 1
+  repeat {
+    deeper <- depsofdeps(deep, pkgsdb = pkgsdb, opts)
+    cat("... DEPS > Iteration", n, ":", length(deeper) - length(deep), "dependencies", "\n")
+    if (length(deeper) == length(deep)) break
+    deep <- deeper
+    n <- n + 1
   }
+  cat("... DONE > Resolved", length(deep), "packages", "\n")
   return(deep)
 }
 
@@ -174,6 +221,13 @@ pkgfile.write <- function(module = NULL){
   pkgfile.url <- paste0(get.url(pkgsdb[module, "Repository"]), module)
   pkgfile.mnt <- maintainer
   pkgfile.dep <- gsub(",", "", gsub("\\.", "-", toString(pkgfile.style(modules.dep))))
+  pkgfile.sdp <- gsub(",", "", toString(sysreq.deps(module, pkgsdb)))
+  
+  # combine them deps
+  if (pkgfile.sdp != "") {
+    pkgfile.dep <- paste(pkgfile.sdp, pkgfile.dep)
+  }
+  
   pkgfile.opt <- gsub(",", "", gsub("\\.", "-", toString(pkgfile.style(modules.opt))))
   pkgfile.nam <- paste0("r4-", tolower(gsub("\\.", "-", module)))
   pkgfile.ver <- gsub("-", "\\.", modules.ver)
@@ -204,18 +258,28 @@ pkgfile.write <- function(module = NULL){
   
   dir.create(pkgfile.nam)
   write(pkgfile, paste0(pkgfile.nam, "/", "Pkgfile"))
+  
+  # save teh SystemRequirements as a README, if the package has any (free text)
+  pkgfile.sys <- sysreq.txt(module, pkgsdb)
+  if (!is.na(pkgfile.sys) && trimws(pkgfile.sys) != "") {
+    #pkgfile.sys <- trimws(gsub("\\s+", " ", pkgfile.sys))
+    write(paste0("SystemRequirements:", "\n", pkgfile.sys), paste0(pkgfile.nam, "/", "README"))
+  }
+  
   cat("  [", upstream(module, pkgsdb), "]", "Created port for", module, ":", pkgfile.nam, "\n")
 }
 
 # write the ports
 if (cliopt == "-r" | cliopt == "--recursive") {
-  modules.all <- deepdeps(module, pkgsdb, depth, opts = FALSE)
+  # modules.all <- deepdeps(module, pkgsdb, depth, opts = FALSE)
+  modules.all <- deepdeps(module, pkgsdb, opts = FALSE)
   for (d in modules.all){
     pkgfile.write(d)
   }
 }else if(cliopt == "-ro" | cliopt == "--recursive-opt") {
   cat("=== Generating optional dependencies recursively, as well. Be patient.", "\n")
-  modules.all <- deepdeps(module, pkgsdb, depth, opts = TRUE)
+  # modules.all <- deepdeps(module, pkgsdb, depth, opts = TRUE)
+  modules.all <- deepdeps(module, pkgsdb, opts = TRUE)
   for (d in modules.all){
     pkgfile.write(d)
  }
