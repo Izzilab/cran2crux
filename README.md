@@ -37,7 +37,7 @@ cran2crux -u
 ```r
 # In R, install BiocManager and BiocVersion for the release set in cran2crux.conf:
 install.packages("BiocManager")
-BiocManager::install(version = "3.23")
+BiocManager::install(version = "3.24")
 ```
 Quick example:
 ```sh
@@ -80,7 +80,7 @@ Once installed, modify `/etc/cran2crux.conf` to set your maintainer information 
 ```r
 maintainer.info <- c("Firstname Lastname, firstname.lastname at email dot com")
 cranrepo.url <- "https://cloud.r-project.org"
-bioc.version <- "3.23"
+bioc.version <- "3.24"
 ```
 The installed BiocVersion (port `r4-biocversion`) must match `bioc.version`. When a new R release is out but the matching Bioconductor release is not officially ready yet, update `r4-biocversion` manually for the upcoming release, too.
 
