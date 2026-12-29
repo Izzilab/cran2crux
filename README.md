@@ -23,7 +23,7 @@ cran2crux Seurat
 # R-package + dependencies (recursive)
 cran2crux Seurat -r
 
-# R-package + dependencies + optional dependencies (automatic deeper recursion)
+# R-package + dependencies + optional dependencies (recursive)
 cran2crux Seurat -ro
 
 # Check for updates
@@ -175,7 +175,7 @@ Generated ports build without changes in most cases. Known exceptions, found whe
 
 * **Optional system requirements.** The SystemRequirements field is free text and often lists optional tools (e.g. LaTeX for vignettes, or alternatives such as ImageMagick or FFmpeg). All matches go into `# Depends on:`, so check the README of the port and remove what is not needed (e.g. r4-mlr, r4-animation, r4-rgl, r4-nloptr).
 * **Requirements not in the catalog.** Names without a rule in `sysreqs_rules.tsv` are not mapped (e.g. ffmpeg). They are still listed in the README of the port.
-* **R built without Tcl/Tk.** Packages using R's `tcl/tk` (e.g. r4-misc3d) fail if R itself was built without `tk`. Install `tk` and rebuild `r` first.
+* **R built without Tcl/Tk.** Packages using R's `tcltk` (e.g. r4-misc3d) fail if R itself was built without `tk`. Install `tk` and rebuild `r` first.
 * **Incompatibilities with system libraries.** Some packages need a patch against newer system libraries until fixed upstream (e.g. r4-gert with libgit2 2.0).
 * **Bundled binaries.** Some packages download libraries at build time (e.g. r4-torch); their ports need manual changes.
 
