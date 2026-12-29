@@ -169,6 +169,16 @@ no download|sys|0.531|0.539|0.530|0.533|0.005
 >**Table 1. Performance of cran2crux**. Generating ports for Seurat and its dependencies (-r) was timed in 3 independent runs, 
 on an Intel(R) Xeon(R) CPU X5670 @ 2.93GHz, under the following conditions: default (sync with upstream, including SystemRequirements, followed by recursive dependency resolution) and no download (upstream pre-synced, recursive dependency resolution only). Time of each run (1-3) is given in seconds: real (total elapsed time), user (time in user-space code) and sys (time in kernel/system calls). Mean and stdev values were calculated in R.
 
+## Known issues
+
+Generated ports build without changes in most cases. Known exceptions, found when rebuilding the r4 repository on a clean CRUX 3.8 system:
+
+* **Optional system requirements.** The SystemRequirements field is free text and often lists optional tools (e.g. LaTeX for vignettes, or alternatives such as ImageMagick or FFmpeg). All matches go into `# Depends on:`, so check the README of the port and remove what is not needed (e.g. r4-mlr, r4-animation, r4-rgl, r4-nloptr).
+* **Requirements not in the catalog.** Names without a rule in `sysreqs_rules.tsv` are not mapped (e.g. ffmpeg). They are still listed in the README of the port.
+* **R built without Tcl/Tk.** Packages using R's `tcl/tk` (e.g. r4-misc3d) fail if R itself was built without `tk`. Install `tk` and rebuild `r` first.
+* **Incompatibilities with system libraries.** Some packages need a patch against newer system libraries until fixed upstream (e.g. r4-gert with libgit2 2.0).
+* **Bundled binaries.** Some packages download libraries at build time (e.g. r4-torch); their ports need manual changes.
+
 ## Links
 * [R project](https://www.r-project.org/)
 * [The Comprehensive R Archive Network](https://cran.r-project.org/)
