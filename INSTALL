@@ -6,3 +6,4 @@ cran2pkgfile.R:    /usr/lib/cran2crux/cran2pkgfile.R
 old2new.R:         /usr/lib/cran2crux/old2new.R
 repos2db.R:        /usr/lib/cran2crux/repos2db.R
 sysreqs_rules.tsv: /usr/lib/cran2crux/sysreqs_rules.tsv
+cran2crux.1:       /usr/share/man/man1/cran2crux.1.gz
