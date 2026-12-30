@@ -15,7 +15,8 @@ cat("... SYNC > CRAN and Bioconductor", "\n")
 
 # check for old
 #old <- as.data.frame(suppressMessages(old.packages(repos = BiocManager::repositories())))
-old <- as.data.frame(suppressMessages(old.packages(repos = BiocManager::repositories(version = bioc.version))))
+#old <- as.data.frame(suppressMessages(old.packages(repos = BiocManager::repositories(version = bioc.version))))
+old <- as.data.frame(suppressMessages(old.packages(lib.loc = .Library, repos = BiocManager::repositories(version = bioc.version))))
 saveRDS(old, paste0(rds_path, "old.rds"))
 
 # download all available
