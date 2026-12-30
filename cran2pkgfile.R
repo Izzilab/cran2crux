@@ -80,6 +80,26 @@ depends.on <- function(package = NULL,
   return(y)
 }
 
+# What if required deps are not found on CRAN or Bioconductor?
+missing.deps <- function(package = NULL,
+                         pkgs.db = NULL){
+  
+  depends <- names.only(pkgs.db[package, "Depends"])
+  imports <- names.only(pkgs.db[package, "Imports"])
+  linking <- names.only(pkgs.db[package, "LinkingTo"])
+  
+  dependencies <- unlist(c(depends, imports, linking))
+  base.pkgs <- c("R", rownames(installed.packages(priority = "base")))
+  
+  y <- c()
+  for (i in dependencies) {
+    if (!is.na(i) && i != "" && is.null(on.cran(i)) && !is.element(i, base.pkgs)) {
+      y <- c(y, i)
+    }
+  }
+  return(y)
+}
+
 # Optional
 optional <- function(package = NULL,
                      pkgs.db = NULL){
@@ -211,8 +231,9 @@ pkgfile.write <- function(module = NULL){
   
   maintainer <- maintainer.info
   
-  # Preserve upper case, as well as original version format of the module
-  modules.dep <- depends.on(module, pkgsdb)
+  # Preserve upper case, as well as original version format of the module;
+  # also insert any deps that happen to be missing, so the maintainer is notified
+  modules.dep <- sort(c(depends.on(module, pkgsdb), missing.deps(module, pkgsdb)))
   modules.opt <- optional(module, pkgsdb)
   modules.ver <- pkgsdb[module, "Version"]
   
