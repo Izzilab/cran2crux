@@ -18,7 +18,8 @@ DIRNAM="$(basename "$PWD")"
 DRIVER_DIR="$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )"
 
 # Default installation dir for R scripts
-INST_DIR="/usr/lib/cran2crux"
+#INST_DIR="/usr/lib/cran2crux"
+INST_DIR="$(dirname "$DRIVER_DIR")/lib/cran2crux"
 
 # Default configuration dir
 ETC_DIR="/etc"
