@@ -98,6 +98,8 @@ Metadata from CRAN/Bioconductor is added, as follows:
 
 Built-in R packages (e.g. `methods`, `utils`) are omitted. System-level dependencies from the *SystemRequirements* field are matched against `sysreqs_rules.tsv` (based on [r-system-requirements](https://github.com/rstudio/r-system-requirements) and manually curated) and the corresponding CRUX ports are added to `# Depends on:`. The original *SystemRequirements* text is also saved as a `README` for the port.
 
+In the rare case when required dependencies cannot be found on CRAN or Bioconductor (e.g. removed or archived packages), they are still added to `# Depends on:`, so that `prt-get` reports them at installation and it is up to the maintainer to decide how to proceed.
+
 ## Example
 The tool creates its output in the current working directory, which **must be empty**:
 ```sh
@@ -178,6 +180,15 @@ Generated ports build without changes in most cases. Known exceptions, found whe
 * **R built without Tcl/Tk.** Packages using R's `tcltk` (e.g. r4-misc3d) fail if R itself was built without `tk`. Install `tk` and rebuild `r` first.
 * **Incompatibilities with system libraries.** Some packages need a patch against newer system libraries until fixed upstream (e.g. r4-gert with libgit2 2.0).
 * **Bundled binaries.** Some packages download libraries at build time (e.g. r4-torch); their ports need manual changes.
+* **Dependencies missing upstream.** A few Bioconductor packages may (temporarily) depend on packages no longer on CRAN or Bioconductor (e.g. ChAMP needing RPMM). These are listed in `# Depends on:` and must be ported manually.
+
+## Maintenance
+`cran2crux` and the **r4** repository are maintained by Petar Petrov at the University of Oulu.
+
+* **Supported versions:** the current R release in CRUX and the matching Bioconductor release, set in `cran2crux.conf`. Older releases are not supported.
+* **Updates:** the r4 ports are regenerated with `cran2crux -u` as new versions appear on CRAN and Bioconductor, and fully rebuilt with each new Bioconductor release.
+* **Broken ports:** report them at [slackalaxy/crux-ports](https://github.com/slackalaxy/crux-ports/issues). They are fixed (e.g. with a patch) or, if this is not possible, removed from r4 until fixed upstream.
+* **Problems with cran2crux itself:** report them at [slackalaxy/cran2crux](https://github.com/slackalaxy/cran2crux/issues).
 
 ## Links
 * [R project](https://www.r-project.org/)
